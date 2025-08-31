@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bepul Kitob Qidiruvchi Bot</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f9; margin: 0; padding: 0; }
+    header { background: #4CAF50; color: white; text-align: center; padding: 20px; }
+    section { max-width: 800px; margin: auto; padding: 20px; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; font-size: 16px; }
+    button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+    button:hover { background: #45a049; }
+    .book { background: white; margin: 15px 0; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .book img { float: left; margin-right: 15px; }
+    .book h3 { margin: 0; }
+    .book p { margin: 5px 0; }
+    .clear { clear: both; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Bepul Kitob Qidiruvchi Bot</h1>
+    <p>Google Books orqali bepul kitoblarni qidiring</p>
+  </header>
+
+  <section>
+    <input type="text" id="query" placeholder="Kitob nomini yozing...">
+    <button onclick="searchBooks()">Qidirish</button>
+    <div id="results"></div>
+  </section>
+
+  <script>
+    async function searchBooks() {
+      const query = document.getElementById("query").value;
+      if (!query) return alert("Iltimos, kitob nomini yozing!");
+      const url = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5`;
+      const res = await fetch(url);
+      const data = await res.json();
+      
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+      
+      if (!data.items) {
+        resultsDiv.innerHTML = "<p>❌ Hech narsa topilmadi</p>";
+        return;
+      }
+
+      data.items.forEach(book => {
+        const info = book.volumeInfo;
+        const title = info.title || "Noma’lum";
+        const authors = info.authors ? info.authors.join(", ") : "Muallif noma’lum";
+        const desc = info.description ? info.description.substring(0, 200) + "..." : "Tavsif yo‘q";
+        const link = info.previewLink || "#";
+        const img = info.imageLinks ? info.imageLinks.thumbnail : "";
+
+        resultsDiv.innerHTML += `
+          <div class="book">
+            ${img ? `<img src="${img}" alt="${title}">` : ""}
+            <h3>${title}</h3>
+            <p><strong>Muallif:</strong> ${authors}</p>
+            <p>${desc}</p>
+            <a href="${link}" target="_blank">📖 O‘qish / Yuklab olish</a>
+            <div class="clear"></div>
+          </div>
+        `;
+      });
+    }
+  </script>
+</body>
+</html>
